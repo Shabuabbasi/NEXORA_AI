@@ -1,16 +1,10 @@
-import type { Request, Response, NextFunction } from "express";
-import { createLead } from "../services/leadService.js";
+import type { Request, Response } from "express";
+import { createLead, type CreateLeadInput } from "../services/leadService.js";
 import { successResponse } from "../utils/responses.js";
 
-export async function createLeadHandler(
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<void> {
-  try {
-    const lead = await createLead(req.body);
-    successResponse(res, 201, "Lead created", lead);
-  } catch (error) {
-    next(error);
-  }
+/** Returns a minimal receipt so internal fields (status, notes, assignee) never leak. */
+export async function createLeadHandler(req: Request, res: Response): Promise<void> {
+  const { consent: _consent, ...input } = req.body as CreateLeadInput & { consent: true };
+  const lead = await createLead(input);
+  successResponse(res, 201, "Follow-up request received", { _id: lead._id });
 }
