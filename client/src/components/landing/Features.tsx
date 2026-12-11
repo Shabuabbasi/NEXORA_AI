@@ -1,79 +1,73 @@
+import { ProvenanceTag } from "@/components/ui/ProvenanceTag";
 import { Icon, type LandingIconName } from "./Icon";
 
 const features: {
   title: string;
   description: string;
   icon: LandingIconName;
-  label: string;
-  planned?: boolean;
+  source?: "measured" | "ai";
 }[] = [
   {
-    title: "Performance Analysis",
+    title: "Performance analysis",
     description: "Understand loading experience through measured Lighthouse performance signals.",
     icon: "speed",
-    label: "PageSpeed",
+    source: "measured",
   },
   {
-    title: "SEO Analysis",
+    title: "SEO analysis",
     description: "Review the technical SEO checks included in your Google PageSpeed audit.",
     icon: "search",
-    label: "PageSpeed",
+    source: "measured",
   },
   {
-    title: "Accessibility Checks",
+    title: "Accessibility checks",
     description: "Surface accessibility findings and make usability improvements easier to prioritize.",
     icon: "accessibility",
-    label: "PageSpeed",
+    source: "measured",
   },
   {
-    title: "Best Practices",
+    title: "Best practices",
     description: "See Lighthouse best-practice checks alongside your other measured results.",
     icon: "shield",
-    label: "PageSpeed",
+    source: "measured",
   },
   {
-    title: "AI Recommendations",
+    title: "AI recommendations",
     description: "Get suggestions grounded in actual audit findings, not generic guesses.",
     icon: "sparkles",
-    label: "Available",
+    source: "ai",
   },
   {
-    title: "PDF Reports",
+    title: "PDF reports",
     description: "Download a shareable report with measured audit results, key findings, and generated AI suggestions.",
     icon: "file",
-    label: "Available",
   },
 ];
 
 export function Features() {
   return (
-    <section id="features" aria-labelledby="features-title" className="py-20 sm:py-28">
+    <section id="features" aria-labelledby="features-title" className="border-t border-line py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-semibold tracking-[0.2em] text-cyan-200 uppercase">What you can learn</span>
-          <h2 id="features-title" className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            The foundations of a better web experience.
+        <div className="max-w-2xl">
+          <h2 id="features-title" className="text-3xl font-medium leading-tight tracking-[-0.02em] text-ink sm:text-4xl">
+            The foundations of a better web experience
           </h2>
-          <p className="mt-5 text-base leading-7 text-slate-400">
+          <p className="mt-4 text-base leading-6 text-ink-2">
             Start with measured website signals. Build toward clearer, more confident growth decisions.
           </p>
         </div>
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-12 grid overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3 [&>li]:bg-page gap-px">
           {features.map((feature) => (
-            <article key={feature.title} className="group rounded-2xl border border-white/[0.08] bg-white/[0.025] p-6 transition duration-300 hover:-translate-y-1 hover:border-violet-300/25 hover:bg-white/[0.045]">
-              <div className="flex items-start justify-between gap-3">
-                <span className="grid size-12 place-items-center rounded-2xl border border-violet-300/15 bg-gradient-to-br from-violet-400/15 to-cyan-300/[0.06] text-violet-200 transition group-hover:text-cyan-200">
-                  <Icon name={feature.icon} className="size-5" />
-                </span>
-                <span className={`rounded-full border px-2.5 py-1 text-[10px] font-medium ${feature.planned ? "border-amber-300/20 bg-amber-300/[0.06] text-amber-200" : "border-cyan-300/15 bg-cyan-300/[0.05] text-cyan-200"}`}>
-                  {feature.label}
-                </span>
+            <li key={feature.title} className="flex flex-col p-6">
+              <Icon name={feature.icon} className="size-[18px] text-ink-2" />
+              <h3 className="mt-5 text-base font-medium text-ink">{feature.title}</h3>
+              <p className="mt-2 text-sm leading-5 text-ink-2">{feature.description}</p>
+              <div className="mt-auto pt-5">
+                {feature.source ? <ProvenanceTag kind={feature.source} /> : <span aria-hidden="true" className="block h-5" />}
               </div>
-              <h3 className="mt-6 text-lg font-semibold text-white">{feature.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-400">{feature.description}</p>
-            </article>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

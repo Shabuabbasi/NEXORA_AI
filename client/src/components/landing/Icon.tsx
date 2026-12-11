@@ -79,7 +79,7 @@ export function Icon({ name, className = "size-5" }: { name: LandingIconName; cl
       stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth="1.7"
+      strokeWidth="1.5"
     >
       {paths[name]}
     </svg>

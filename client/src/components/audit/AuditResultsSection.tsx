@@ -45,10 +45,10 @@ export function AuditResultsSection() {
                 aria-selected={audit._id === active._id}
                 aria-controls="device-panel"
                 onClick={() => setSelection({ key: resultKey, id: audit._id })}
-                className={`rounded-full border px-4 py-2 text-sm font-medium capitalize transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+                className={`min-h-9 rounded-lg border px-4 text-sm capitalize transition-colors ${
                   audit._id === active._id
-                    ? "border-cyan-300/40 bg-cyan-300/10 text-white"
-                    : "border-white/10 text-slate-400 hover:text-white"
+                    ? "border-line-strong bg-raised text-ink"
+                    : "border-transparent text-ink-2 hover:text-ink"
                 }`}
               >
                 {audit.device}

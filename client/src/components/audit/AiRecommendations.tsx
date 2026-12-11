@@ -8,13 +8,15 @@ import {
   type RecommendationFailureCode,
   type RecommendationPriority,
 } from "@/lib/auditApi";
+import { ProvenanceTag } from "@/components/ui/ProvenanceTag";
+import { primaryButton } from "@/components/ui/styles";
 
 const priorityOrder: RecommendationPriority[] = ["High", "Medium", "Low"];
 
-const priorityStyles: Record<RecommendationPriority, string> = {
-  High: "border-rose-300/20 bg-rose-300/[0.07] text-rose-200",
-  Medium: "border-amber-300/20 bg-amber-300/[0.07] text-amber-200",
-  Low: "border-cyan-300/20 bg-cyan-300/[0.07] text-cyan-200",
+const priorityDot: Record<RecommendationPriority, string> = {
+  High: "bg-bad",
+  Medium: "bg-warn",
+  Low: "bg-accent",
 };
 
 function isRecommendationFailureCode(value: string | null): value is RecommendationFailureCode {
@@ -79,48 +81,32 @@ export function AiRecommendations({ audit }: { audit: AuditRecord }) {
   return (
     <section
       aria-labelledby="ai-recommendations-title"
-      className="mt-8 rounded-3xl border border-violet-300/20 bg-gradient-to-br from-[#17142d] via-[#11182b] to-[#0d1b2a] p-5 shadow-[0_24px_70px_-38px_rgba(114,89,255,0.55)] sm:p-7"
+      className="mt-10 rounded-xl border border-dashed border-line-strong bg-deep p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <span className="inline-flex rounded-full border border-violet-300/25 bg-violet-300/[0.08] px-3 py-1 text-[10px] font-semibold tracking-[0.14em] text-violet-100 uppercase">
-            AI-generated
-          </span>
-          <h3 id="ai-recommendations-title" className="mt-3 text-xl font-semibold text-white">
-            AI-generated suggestions
-          </h3>
-          <p className="mt-2 text-sm leading-6 text-slate-300">
-            Practical next steps grounded in this audit&apos;s measured findings.
-          </p>
-        </div>
-        {hasCompletedRecommendations && (
-          <span className="rounded-full border border-emerald-300/20 bg-emerald-300/[0.06] px-3 py-1.5 text-xs font-medium text-emerald-200">
-            Generated
-          </span>
-        )}
-      </div>
+      <ProvenanceTag kind="ai" />
+      <h3 id="ai-recommendations-title" className="mt-3 text-lg font-medium text-ink">
+        AI-generated suggestions
+      </h3>
+      <p className="mt-1 text-sm leading-5 text-ink-2">
+        Practical next steps grounded in this audit&apos;s measured findings.
+      </p>
 
       {!hasCompletedRecommendations && (
         <div className="mt-5">
           {failureCode && (
             <p
               role="status"
-              className={`mb-4 rounded-xl border px-4 py-3 text-sm leading-6 ${
+              className={`mb-4 rounded-lg border px-4 py-3 text-sm leading-5 ${
                 failureCode === "AI_NOT_CONFIGURED"
-                  ? "border-slate-300/15 bg-slate-300/[0.04] text-slate-300"
-                  : "border-amber-300/20 bg-amber-300/[0.05] text-amber-100"
+                  ? "border-line text-ink-2"
+                  : "border-warn/30 text-warn"
               }`}
             >
               {failureMessage(failureCode)}
             </p>
           )}
 
-          <button
-            type="button"
-            disabled={isLoading}
-            onClick={() => void handleRequest()}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-violet-200/20 bg-gradient-to-r from-violet-500/90 to-indigo-500/90 px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-200 disabled:cursor-wait disabled:opacity-70"
-          >
+          <button type="button" disabled={isLoading} onClick={() => void handleRequest()} className={`${primaryButton} disabled:cursor-wait`}>
             {isLoading ? (
               <>
                 <svg aria-hidden="true" className="size-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -137,12 +123,12 @@ export function AiRecommendations({ audit }: { audit: AuditRecord }) {
           </button>
 
           {isLoading && (
-            <p role="status" aria-live="polite" aria-atomic="true" className="mt-3 text-xs text-violet-100">
+            <p role="status" aria-live="polite" aria-atomic="true" className="mt-3 font-mono text-xs text-ink-2">
               Generating suggestions from audit findings · {elapsedSeconds}s elapsed
             </p>
           )}
 
-          <p className="mt-4 max-w-3xl text-xs leading-5 text-slate-400">
+          <p className="mt-4 max-w-3xl text-xs leading-5 text-ink-3">
             Audit findings (never your contact details) are sent to Google&apos;s Gemini API to generate these suggestions. AI suggestions may contain mistakes; the measured scores above come from Google PageSpeed Insights.
           </p>
         </div>
@@ -151,13 +137,13 @@ export function AiRecommendations({ audit }: { audit: AuditRecord }) {
       {hasCompletedRecommendations && (
         <div className="mt-6">
           {currentAudit.aiSummary && (
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 sm:p-5">
-              <h4 className="text-sm font-semibold text-white">Summary</h4>
-              <p className="mt-2 text-sm leading-6 text-slate-300">{currentAudit.aiSummary}</p>
+            <div className="rounded-lg border border-line bg-card p-4">
+              <h4 className="text-sm font-medium text-ink">Summary</h4>
+              <p className="mt-1.5 text-sm leading-5 text-ink-2">{currentAudit.aiSummary}</p>
             </div>
           )}
 
-          <div className="mt-5 space-y-5">
+          <div className="mt-6 space-y-6">
             {priorityOrder.map((priority) => {
               const recommendations = currentAudit.recommendations.filter(
                 (recommendation) => recommendation.priority === priority
@@ -168,49 +154,44 @@ export function AiRecommendations({ audit }: { audit: AuditRecord }) {
                 <section key={priority} aria-labelledby={`ai-priority-${priority.toLowerCase()}`}>
                   <h4
                     id={`ai-priority-${priority.toLowerCase()}`}
-                    className="flex items-center gap-2 text-sm font-semibold text-white"
+                    className="flex items-center gap-2 text-sm font-medium text-ink"
                   >
-                    <span className={`rounded-full border px-2.5 py-1 text-[10px] ${priorityStyles[priority]}`}>
-                      {priority}
-                    </span>
-                    Priority suggestions
+                    <span aria-hidden="true" className={`size-2 rounded-full ${priorityDot[priority]}`} />
+                    {priority} priority
                   </h4>
-                  <div className="mt-3 space-y-3">
+                  <ul className="mt-3 space-y-3">
                     {recommendations.map((recommendation, index) => (
-                      <article
+                      <li
                         key={`${priority}-${recommendation.title}-${index}`}
-                        className="rounded-2xl border border-white/[0.08] bg-[#0a1121]/60 p-4 sm:p-5"
+                        className="rounded-lg border border-line bg-card p-4"
                       >
-                        <h5 className="text-sm font-semibold leading-6 text-white">{recommendation.title}</h5>
-                        <p className="mt-3 text-sm leading-6 text-slate-200">{recommendation.action}</p>
-                        <p className="mt-3 text-xs leading-5 text-slate-400">
-                          <span className="font-semibold text-slate-300">Business reason:</span>{" "}
-                          {recommendation.businessReason}
+                        <h5 className="text-sm font-medium leading-6 text-ink">{recommendation.title}</h5>
+                        <p className="mt-1.5 text-sm leading-5 text-ink-2">{recommendation.action}</p>
+                        <p className="mt-3 text-sm leading-5 text-ink-3">
+                          <span className="text-ink-2">Business reason:</span> {recommendation.businessReason}
                         </p>
-                        <div className="mt-4">
-                          <p className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
-                            Related audit findings
-                          </p>
-                          <ul className="mt-2 flex flex-wrap gap-2">
+                        <div className="mt-3">
+                          <p className="text-xs text-ink-3">Related audit findings</p>
+                          <ul className="mt-1.5 flex flex-wrap gap-1.5">
                             {recommendation.relatedFindings.map((finding) => (
                               <li
                                 key={finding}
-                                className="rounded-full border border-cyan-200/15 bg-cyan-200/[0.05] px-3 py-1 text-xs text-cyan-100"
+                                className="rounded-md border border-line px-2 py-0.5 font-mono text-xs text-ink-2"
                               >
                                 {finding}
                               </li>
                             ))}
                           </ul>
                         </div>
-                      </article>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </section>
               );
             })}
           </div>
 
-          <p className="mt-6 border-t border-white/[0.08] pt-4 text-xs leading-5 text-slate-400">
+          <p className="mt-6 border-t border-line pt-4 text-xs leading-5 text-ink-3">
             Audit findings (never your contact details) were sent to Google&apos;s Gemini API to generate these suggestions. AI suggestions may contain mistakes; the measured scores above come from Google PageSpeed Insights.
           </p>
         </div>
