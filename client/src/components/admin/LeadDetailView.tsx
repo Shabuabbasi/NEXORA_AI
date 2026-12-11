@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -111,8 +111,8 @@ function LeadContent({ detail, onChange }: { detail: LeadDetail; onChange: (deta
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-white">{lead.businessName || lead.name || lead.email}</h1>
-          <p className="mt-1 text-sm text-slate-400">Received {formatDateTime(lead.createdAt)}</p>
+          <h1 className="text-2xl font-medium text-ink">{lead.businessName || lead.name || lead.email}</h1>
+          <p className="mt-1 text-sm text-ink-2">Received {formatDateTime(lead.createdAt)}</p>
         </div>
         <StatusBadge status={lead.status} />
       </div>
@@ -124,36 +124,36 @@ function LeadContent({ detail, onChange }: { detail: LeadDetail; onChange: (deta
           <Panel title="Contact" id="contact-heading">
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs text-slate-400">Name</dt>
-                <dd className="text-slate-100">{lead.name || "Not provided"}</dd>
+                <dt className="text-xs text-ink-2">Name</dt>
+                <dd className="text-ink">{lead.name || "Not provided"}</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-400">Email</dt>
+                <dt className="text-xs text-ink-2">Email</dt>
                 <dd>
                   <a
                     href={`mailto:${lead.email}`}
-                    className="rounded text-cyan-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                    className="rounded text-accent underline-offset-4 hover:underline"
                   >
                     {lead.email}
                   </a>
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-400">Business</dt>
-                <dd className="text-slate-100">{lead.businessName || "Not provided"}</dd>
+                <dt className="text-xs text-ink-2">Business</dt>
+                <dd className="text-ink">{lead.businessName || "Not provided"}</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-400">Website</dt>
-                <dd className="break-all text-slate-100">{lead.websiteUrl || "Not provided"}</dd>
+                <dt className="text-xs text-ink-2">Website</dt>
+                <dd className="break-all text-ink">{lead.websiteUrl || "Not provided"}</dd>
               </div>
               {lead.message && (
                 <div className="sm:col-span-2">
-                  <dt className="text-xs text-slate-400">Message from visitor</dt>
-                  <dd className="whitespace-pre-line text-slate-100">{lead.message}</dd>
+                  <dt className="text-xs text-ink-2">Message from visitor</dt>
+                  <dd className="whitespace-pre-line text-ink">{lead.message}</dd>
                 </div>
               )}
             </dl>
-            <p className="mt-4 text-xs text-slate-500">
+            <p className="mt-4 text-xs text-ink-3">
               The visitor agreed to be contacted about this audit on {formatDateTime(lead.consentAt)}.
             </p>
           </Panel>
@@ -162,7 +162,7 @@ function LeadContent({ detail, onChange }: { detail: LeadDetail; onChange: (deta
             <AuditSummaryPanel audit={audit} />
           ) : (
             <Panel title="Audit summary" id="audit-summary-heading">
-              <p className="text-sm text-slate-400">This lead is not linked to an audit.</p>
+              <p className="text-sm text-ink-2">This lead is not linked to an audit.</p>
             </Panel>
           )}
 
@@ -241,13 +241,13 @@ function LeadContent({ detail, onChange }: { detail: LeadDetail; onChange: (deta
               </button>
             </form>
             {lead.notes.length === 0 ? (
-              <p className="mt-4 text-sm text-slate-500">No notes yet.</p>
+              <p className="mt-4 text-sm text-ink-3">No notes yet.</p>
             ) : (
               <ul className="mt-4 space-y-3">
                 {[...lead.notes].reverse().map((entry) => (
-                  <li key={entry._id} className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-3">
-                    <p className="whitespace-pre-line text-sm text-slate-100">{entry.body}</p>
-                    <p className="mt-2 text-xs text-slate-500">
+                  <li key={entry._id} className="rounded-lg border border-line bg-deep p-3">
+                    <p className="whitespace-pre-line text-sm text-ink">{entry.body}</p>
+                    <p className="mt-2 text-xs text-ink-3">
                       {entry.authorName} · {formatDateTime(entry.createdAt)}
                     </p>
                   </li>
@@ -294,16 +294,16 @@ function ProposalsPanel({ detail }: { detail: LeadDetail }) {
   return (
     <Panel title="Proposals" id="proposals-heading">
       {proposals.length > 0 && (
-        <ul className="mb-6 divide-y divide-white/[0.06] rounded-lg border border-white/[0.08]">
+        <ul className="mb-6 divide-y divide-line rounded-lg border border-line">
           {proposals.map((proposal) => (
             <li key={proposal._id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <div>
-                <p className="text-sm font-medium text-white">{proposal.title}</p>
-                <p className="text-xs text-slate-500">Updated {formatDateTime(proposal.updatedAt)}</p>
+                <p className="text-sm font-medium text-ink">{proposal.title}</p>
+                <p className="text-xs text-ink-3">Updated {formatDateTime(proposal.updatedAt)}</p>
               </div>
               <Link
                 href={`/admin/proposals/${proposal._id}`}
-                className="rounded text-sm text-cyan-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                className="rounded text-sm text-accent underline-offset-4 hover:underline"
               >
                 Open and edit
               </Link>
@@ -312,22 +312,22 @@ function ProposalsPanel({ detail }: { detail: LeadDetail }) {
         </ul>
       )}
 
-      <h3 className="text-sm font-semibold text-white">Create a draft proposal</h3>
+      <h3 className="text-sm font-medium text-ink">Create a draft proposal</h3>
       {groups.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-2 text-sm text-ink-2">
           {audit?.status === "completed"
             ? "This audit has no findings to base a proposal on. You can still start a blank draft."
             : "Link a completed audit to select findings. You can still start a blank draft."}
         </p>
       ) : (
         <fieldset className="mt-3">
-          <legend className="text-sm text-slate-400">
+          <legend className="text-sm text-ink-2">
             Select the audit findings this proposal should address ({selected.length} selected).
           </legend>
           <div className="mt-3 max-h-80 space-y-4 overflow-y-auto pr-1">
             {groups.map((group) => (
               <div key={group.category}>
-                <p className="mb-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">{group.category}</p>
+                <p className="mb-2 text-sm font-medium text-ink-2">{group.category}</p>
                 <ul className="space-y-2">
                   {group.findings.map((finding) => {
                     const checkboxId = `finding-${finding.title.replace(/[^a-z0-9]+/gi, "-")}`;
@@ -335,18 +335,18 @@ function ProposalsPanel({ detail }: { detail: LeadDetail }) {
                       <li key={finding.title}>
                         <label
                           htmlFor={checkboxId}
-                          className="flex cursor-pointer items-start gap-3 rounded-lg border border-white/[0.08] px-3 py-2.5 text-sm hover:bg-white/[0.03]"
+                          className="flex cursor-pointer items-start gap-3 rounded-lg border border-line px-3 py-2.5 text-sm hover:bg-deep"
                         >
                           <input
                             id={checkboxId}
                             type="checkbox"
                             checked={selected.includes(finding.title)}
                             onChange={() => toggle(finding.title)}
-                            className="mt-1 size-4 accent-violet-500"
+                            className="mt-1 size-4 accent-accent-fill"
                           />
                           <span>
-                            <span className="text-slate-100">{finding.title}</span>
-                            <span className="ml-2 text-xs text-slate-500">
+                            <span className="text-ink">{finding.title}</span>
+                            <span className="ml-2 text-xs text-ink-3">
                               {getFindingImpact(finding, audit?.scores ?? {})?.label} priority
                             </span>
                           </span>
@@ -366,7 +366,7 @@ function ProposalsPanel({ detail }: { detail: LeadDetail }) {
         <button type="button" onClick={() => void createDraft()} disabled={creating} className={primaryButton}>
           {creating ? "Creating draft…" : selected.length > 0 ? "Create proposal from selection" : "Create blank draft"}
         </button>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-ink-3">
           Drafts are generated from the findings you select, using planning heuristics. Prices and timelines are
           estimates you can edit before generating the PDF.
         </p>

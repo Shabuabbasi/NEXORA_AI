@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   createContext,
@@ -104,7 +104,7 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
 
   if (status !== "authenticated") {
     return (
-      <div role="status" aria-live="polite" className="grid min-h-[60vh] place-items-center text-sm text-slate-400">
+      <div role="status" aria-live="polite" className="grid min-h-[60vh] place-items-center text-sm text-ink-2">
         {status === "loading" ? "Checking your session…" : "Redirecting to sign in…"}
       </div>
     );

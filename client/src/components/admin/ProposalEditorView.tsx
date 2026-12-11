@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useParams, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -160,8 +160,8 @@ function ProposalEditor({ initial }: { initial: Proposal }) {
     <form noValidate onSubmit={handleSubmit} className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-white">Proposal builder</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="text-2xl font-medium text-ink">Proposal builder</h1>
+          <p className="mt-1 text-sm text-ink-2">
             Draft only. Prices and timelines are estimates, not commitments; edit anything before generating the PDF.
           </p>
         </div>
@@ -201,20 +201,20 @@ function ProposalEditor({ initial }: { initial: Proposal }) {
 
       <Panel title="Audit findings addressed" id="findings-heading">
         {initial.selectedFindings.length === 0 ? (
-          <p className="text-sm text-slate-400">No audit findings were selected for this draft.</p>
+          <p className="text-sm text-ink-2">No audit findings were selected for this draft.</p>
         ) : (
           <ul className="space-y-2">
             {initial.selectedFindings.map((finding) => (
-              <li key={finding.title} className="rounded-lg border border-white/[0.08] px-3 py-2 text-sm">
-                <span className="text-slate-100">{finding.title}</span>
-                <span className="ml-2 text-xs text-slate-500">
+              <li key={finding.title} className="rounded-lg border border-line px-3 py-2 text-sm">
+                <span className="text-ink">{finding.title}</span>
+                <span className="ml-2 text-xs text-ink-3">
                   {finding.category} · estimated {finding.impact} priority
                 </span>
               </li>
             ))}
           </ul>
         )}
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-ink-3">
           Findings come from the measured Google PageSpeed Insights audit and are included in the PDF as selected.
         </p>
       </Panel>
@@ -229,9 +229,9 @@ function ProposalEditor({ initial }: { initial: Proposal }) {
 
       <Panel title="Proposed services and estimated budget" id="services-heading">
         <div className="space-y-4">
-          {form.services.length === 0 && <p className="text-sm text-slate-400">No services yet. Add the work you propose.</p>}
+          {form.services.length === 0 && <p className="text-sm text-ink-2">No services yet. Add the work you propose.</p>}
           {form.services.map((service, index) => (
-            <div key={index} className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
+            <div key={index} className="rounded-xl border border-line bg-deep p-4">
               <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
                 <div>
                   <label htmlFor={`service-name-${index}`} className={labelClass}>Service</label>
@@ -284,8 +284,8 @@ function ProposalEditor({ initial }: { initial: Proposal }) {
               </select>
             </div>
             <p className="text-right" aria-live="polite">
-              <span className="block text-xs text-slate-400">Total estimated budget</span>
-              <span className="text-xl font-semibold text-white">{money(total, form.currency)}</span>
+              <span className="block text-xs text-ink-2">Total estimated budget</span>
+              <span className="text-xl font-medium text-ink">{money(total, form.currency)}</span>
             </p>
           </div>
         </div>
@@ -345,7 +345,7 @@ function ListEditor({
   return (
     <Panel title={title} id={`${id}-heading`}>
       <ul className="space-y-3">
-        {items.length === 0 && <li className="text-sm text-slate-400">Nothing added yet.</li>}
+        {items.length === 0 && <li className="text-sm text-ink-2">Nothing added yet.</li>}
         {items.map((item, index) => (
           <li key={index} className="flex items-start gap-2">
             <div className="flex-1">

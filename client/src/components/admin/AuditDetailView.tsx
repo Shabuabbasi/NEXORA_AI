@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useParams } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
@@ -13,7 +13,7 @@ export function AuditDetailView() {
 
   return (
     <AdminShell backHref="/admin" backLabel="Back to dashboard">
-      <h1 className="mb-5 text-2xl font-semibold text-white">Audit</h1>
+      <h1 className="mb-5 text-2xl font-medium text-ink">Audit</h1>
       {loading && !data ? (
         <Spinner label="Loading audit…" />
       ) : !data ? (

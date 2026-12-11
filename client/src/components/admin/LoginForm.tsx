@@ -36,14 +36,14 @@ export function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#0e1426] p-7">
-      <p className="text-sm font-semibold tracking-[0.14em] text-white">
-        NEXORA<span className="text-cyan-300"> AI</span>
+    <div className="rise-in w-full max-w-sm rounded-2xl border border-line-strong bg-card p-8">
+      <p className="text-base font-medium tracking-[0.04em] text-ink">
+        NEXORA <span className="text-ink-2">AI</span>
       </p>
-      <h1 className="mt-4 text-xl font-semibold text-white">Team sign in</h1>
-      <p className="mt-1 text-sm text-slate-400">For Rabeeb Codes Technologies staff only.</p>
+      <h1 className="mt-6 text-2xl font-medium tracking-[-0.01em] text-ink">Team sign in</h1>
+      <p className="mt-1 text-sm text-ink-2">For Rabeeb Codes Technologies staff only</p>
 
-      <form noValidate onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <form noValidate onSubmit={handleSubmit} className="mt-8 space-y-4">
         <div>
           <label htmlFor="admin-email" className={labelClass}>
             Email
@@ -78,11 +78,11 @@ export function LoginForm() {
         </button>
       </form>
 
-      <Link
-        href="/"
-        className="mt-6 inline-block rounded text-sm text-slate-400 underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
-      >
-        ← Back to NEXORA AI
+      <Link href="/" className="mt-8 inline-flex items-center gap-1.5 rounded text-sm text-ink-2 transition-colors hover:text-ink">
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <path d="m15 6-6 6 6 6" />
+        </svg>
+        Back to NEXORA AI
       </Link>
     </div>
   );

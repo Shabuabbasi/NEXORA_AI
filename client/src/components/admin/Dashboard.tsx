@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -44,10 +44,10 @@ export function Dashboard() {
 
   return (
     <AdminShell>
-      <h1 className="text-2xl font-semibold text-white">Dashboard</h1>
+      <h1 className="text-2xl font-medium text-ink">Dashboard</h1>
       <StatsSection />
 
-      <div role="tablist" aria-label="Workspace sections" className="mt-8 flex gap-1 border-b border-white/10">
+      <div role="tablist" aria-label="Workspace sections" className="mt-8 flex gap-1 border-b border-line">
         {tabs.map((item) => (
           <button
             key={item.id}
@@ -57,10 +57,10 @@ export function Dashboard() {
             aria-selected={tab === item.id}
             aria-controls={`panel-${item.id}`}
             onClick={() => setTab(item.id)}
-            className={`-mb-px rounded-t-lg border-b-2 px-4 py-2.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+            className={`-mb-px rounded-t-lg border-b-2 px-4 py-2.5 text-sm font-medium transition ${
               tab === item.id
-                ? "border-cyan-300 text-white"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "border-accent text-ink"
+                : "border-transparent text-ink-2 hover:text-ink"
             }`}
           >
             {item.label}
@@ -79,10 +79,10 @@ export function Dashboard() {
 
 function StatCard({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#0e1426] p-5">
-      <p className="text-sm text-slate-400">{label}</p>
-      <p className="mt-2 text-3xl font-semibold text-white">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+    <div className="rounded-xl border border-line bg-card p-5">
+      <p className="text-sm text-ink-2">{label}</p>
+      <p className="mt-2 text-3xl font-medium tabular-nums text-ink">{value}</p>
+      {hint && <p className="mt-1 text-xs text-ink-3">{hint}</p>}
     </div>
   );
 }
@@ -106,15 +106,32 @@ function StatsSection() {
           hint={`${data.failedAudits} failed`}
         />
       </div>
-      <section aria-label="Leads by status" className="rounded-2xl border border-white/10 bg-[#0e1426] p-5">
-        <h2 className="text-sm font-semibold text-white">Leads by status</h2>
-        <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {leadStatusOptions.map((option) => (
-            <li key={option.value} className="rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-3">
-              <p className="text-xs text-slate-400">{option.label}</p>
-              <p className="mt-1 text-xl font-semibold text-white">{data.leadsByStatus[option.value]}</p>
-            </li>
-          ))}
+      <section aria-label="Leads by status" className="rounded-xl border border-line bg-card p-5">
+        <h2 className="text-sm font-medium text-ink">Leads by status</h2>
+        <div
+          aria-hidden="true"
+          className="mt-4 flex h-2 gap-0.5 overflow-hidden rounded-full bg-raised"
+        >
+          {leadStatusOptions.map((option, index) => {
+            const count = data.leadsByStatus[option.value];
+            if (!count) return null;
+            const shades = ["bg-accent", "bg-ink-2", "bg-ink-3", "bg-good", "bg-line-strong"];
+            return <span key={option.value} className={shades[index] ?? "bg-ink-3"} style={{ flexGrow: count }} />;
+          })}
+        </div>
+        <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-5">
+          {leadStatusOptions.map((option, index) => {
+            const dots = ["bg-accent", "bg-ink-2", "bg-ink-3", "bg-good", "bg-line-strong"];
+            return (
+              <li key={option.value}>
+                <p className="flex items-center gap-2 text-sm text-ink-2">
+                  <span aria-hidden="true" className={`size-2 rounded-full ${dots[index] ?? "bg-ink-3"}`} />
+                  {option.label}
+                </p>
+                <p className="mt-1 text-xl font-medium tabular-nums text-ink">{data.leadsByStatus[option.value]}</p>
+              </li>
+            );
+          })}
         </ul>
       </section>
     </div>
@@ -134,7 +151,7 @@ function Pager({
 }) {
   const pages = Math.max(1, Math.ceil(total / limit));
   return (
-    <nav aria-label="Pagination" className="mt-4 flex items-center justify-between gap-3 text-sm text-slate-400">
+    <nav aria-label="Pagination" className="mt-4 flex items-center justify-between gap-3 text-sm text-ink-2">
       <span>
         {total} {total === 1 ? "result" : "results"} · page {page} of {pages}
       </span>
@@ -153,7 +170,7 @@ function Pager({
 function tableHead(columns: string[]) {
   return (
     <thead>
-      <tr className="border-b border-white/10 text-left text-xs text-slate-400">
+      <tr className="border-b border-line text-left text-xs text-ink-2">
         {columns.map((column) => (
           <th key={column} scope="col" className="px-3 py-3 font-medium">
             {column}
@@ -236,7 +253,7 @@ function LeadsTab() {
       {loading && !data ? (
         <Spinner label="Loading leads…" />
       ) : data && data.items.length === 0 ? (
-        <p className="py-8 text-center text-sm text-slate-400">
+        <p className="py-8 text-center text-sm text-ink-2">
           No leads yet. They appear here when a visitor requests a follow-up after an audit.
         </p>
       ) : (
@@ -248,25 +265,25 @@ function LeadsTab() {
                 {tableHead(["Contact", "Website", "Status", "Assigned to", "Received"])}
                 <tbody>
                   {data.items.map((lead) => (
-                    <tr key={lead._id} className="border-b border-white/[0.06] hover:bg-white/[0.02]">
+                    <tr key={lead._id} className="border-b border-line hover:bg-deep">
                       <td className="px-3 py-3">
                         <Link
                           href={`/admin/leads/${lead._id}`}
-                          className="rounded font-medium text-cyan-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                          className="rounded font-medium text-accent underline-offset-4 hover:underline"
                         >
                           {lead.businessName || lead.name || lead.email}
                         </Link>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-ink-2">
                           {lead.name && lead.businessName ? `${lead.name} · ` : ""}
                           {lead.email}
                         </p>
                       </td>
-                      <td className="px-3 py-3 text-slate-300">{lead.websiteUrl ? hostname(lead.websiteUrl) : "—"}</td>
+                      <td className="px-3 py-3 text-ink-2">{lead.websiteUrl ? hostname(lead.websiteUrl) : "—"}</td>
                       <td className="px-3 py-3">
                         <StatusBadge status={lead.status} />
                       </td>
-                      <td className="px-3 py-3 text-slate-300">{lead.assignedTo?.name ?? "Unassigned"}</td>
-                      <td className="px-3 py-3 whitespace-nowrap text-slate-400">{formatDate(lead.createdAt)}</td>
+                      <td className="px-3 py-3 text-ink-2">{lead.assignedTo?.name ?? "Unassigned"}</td>
+                      <td className="px-3 py-3 whitespace-nowrap text-ink-2">{formatDate(lead.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -321,7 +338,7 @@ function AuditsTab() {
       {loading && !data ? (
         <Spinner label="Loading audits…" />
       ) : data && data.items.length === 0 ? (
-        <p className="py-8 text-center text-sm text-slate-400">No audits match.</p>
+        <p className="py-8 text-center text-sm text-ink-2">No audits match.</p>
       ) : (
         data && (
           <>
@@ -331,19 +348,19 @@ function AuditsTab() {
                 {tableHead(["Website", "Device", "Status", "Perf", "A11y", "BP", "SEO", "Lead", "Date"])}
                 <tbody>
                   {data.items.map((audit) => (
-                    <tr key={audit._id} className="border-b border-white/[0.06] hover:bg-white/[0.02]">
+                    <tr key={audit._id} className="border-b border-line hover:bg-deep">
                       <td className="px-3 py-3">
                         <Link
                           href={`/admin/audits/${audit._id}`}
-                          className="break-all rounded font-medium text-cyan-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                          className="break-all rounded font-medium text-accent underline-offset-4 hover:underline"
                         >
                           {hostname(audit.websiteUrl)}
                         </Link>
                       </td>
-                      <td className="px-3 py-3 capitalize text-slate-300">{audit.device}</td>
-                      <td className="px-3 py-3 capitalize text-slate-300">{audit.status.replace("_", " ")}</td>
+                      <td className="px-3 py-3 capitalize text-ink-2">{audit.device}</td>
+                      <td className="px-3 py-3 capitalize text-ink-2">{audit.status.replace("_", " ")}</td>
                       {["performance", "accessibility", "best-practices", "seo"].map((key) => (
-                        <td key={key} className={`px-3 py-3 font-semibold ${scoreColor(audit.scores[key])}`}>
+                        <td key={key} className={`px-3 py-3 font-medium ${scoreColor(audit.scores[key])}`}>
                           {typeof audit.scores[key] === "number" ? audit.scores[key] : "—"}
                         </td>
                       ))}
@@ -351,15 +368,15 @@ function AuditsTab() {
                         {audit.lead ? (
                           <Link
                             href={`/admin/leads/${audit.lead._id}`}
-                            className="rounded text-cyan-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                            className="rounded text-accent underline-offset-4 hover:underline"
                           >
                             {audit.lead.email}
                           </Link>
                         ) : (
-                          <span className="text-slate-500">None</span>
+                          <span className="text-ink-3">None</span>
                         )}
                       </td>
-                      <td className="px-3 py-3 whitespace-nowrap text-slate-400">{formatDate(audit.createdAt)}</td>
+                      <td className="px-3 py-3 whitespace-nowrap text-ink-2">{formatDate(audit.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -416,14 +433,14 @@ function TeamTab() {
           <Spinner label="Loading team…" />
         ) : (
           data && (
-            <ul className="divide-y divide-white/[0.06]">
+            <ul className="divide-y divide-line">
               {data.map((member) => (
                 <li key={member._id} className="flex items-center justify-between gap-3 py-3">
                   <div>
-                    <p className="text-sm font-medium text-white">{member.name}</p>
-                    <p className="text-xs text-slate-400">{member.email}</p>
+                    <p className="text-sm font-medium text-ink">{member.name}</p>
+                    <p className="text-xs text-ink-2">{member.email}</p>
                   </div>
-                  <span className="rounded-full border border-white/15 px-2.5 py-1 text-xs capitalize text-slate-300">
+                  <span className="rounded-full border border-line-strong px-2.5 py-1 text-xs capitalize text-ink-2">
                     {member.role}
                   </span>
                 </li>
@@ -435,7 +452,7 @@ function TeamTab() {
 
       <Panel title="Add a team member" id="team-add-heading">
         {user?.role !== "admin" ? (
-          <p className="text-sm text-slate-400">Only administrators can add team members.</p>
+          <p className="text-sm text-ink-2">Only administrators can add team members.</p>
         ) : (
           <form noValidate onSubmit={handleCreate} className="space-y-4">
             <div>
@@ -449,7 +466,7 @@ function TeamTab() {
             <div>
               <label htmlFor="member-password" className={labelClass}>Temporary password</label>
               <input id="member-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required className={inputClass} aria-describedby="member-password-hint" />
-              <p id="member-password-hint" className="mt-1 text-xs text-slate-500">At least 12 characters.</p>
+              <p id="member-password-hint" className="mt-1 text-xs text-ink-3">At least 12 characters.</p>
             </div>
             <div>
               <label htmlFor="member-role" className={labelClass}>Role</label>
