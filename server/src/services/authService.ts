@@ -6,6 +6,9 @@ import { AppError } from "../utils/AppError.js";
 
 const bcryptRounds = 12;
 const minJwtSecretLength = 32;
+// Seed-admin password minimum (set by the operator via environment). Team members created
+// through the admin API still need 12+ characters. Use a strong value on any public deployment.
+export const minSeedAdminPasswordLength = 8;
 // A real bcrypt hash of a random value; compared against when the email is unknown so
 // the response time does not reveal which emails exist.
 const dummyHash = bcrypt.hashSync("nexora-timing-equalizer", 10);
@@ -106,8 +109,10 @@ export async function findSessionUser(userId: string): Promise<SessionUser | nul
 export async function bootstrapAdminUser(): Promise<void> {
   const { adminEmail, adminPassword, adminName } = environment;
   if (!adminEmail || !adminPassword) return;
-  if (adminPassword.length < 12) {
-    console.warn("ADMIN_PASSWORD must be at least 12 characters. Admin account was not created.");
+  if (adminPassword.length < minSeedAdminPasswordLength) {
+    console.warn(
+      `ADMIN_PASSWORD must be at least ${minSeedAdminPasswordLength} characters. Admin account was not created.`
+    );
     return;
   }
 
