@@ -87,7 +87,7 @@ The first admin account is created on API start-up from `ADMIN_EMAIL` and `ADMIN
 
 ## Deployment
 
-**API on Render** (`render.yaml` is included): create a Web Service from the repo with root directory `server`, build `npm ci && npm run build`, start `npm start`, health check `/api/health`. Set the environment variables above (`NODE_ENV=production`, `TRUST_PROXY=true`, `CLIENT_URL=<vercel url>`). In MongoDB Atlas allow Render's outbound addresses (or `0.0.0.0/0` for an assessment database).
+**API on Render** (`render.yaml` is included): create a Web Service from the repo with root directory `server`, build `npm ci --include=dev && npm run build`, start `npm start`, health check `/api/health`. Set the environment variables above (`NODE_ENV=production`, `TRUST_PROXY=true`, `CLIENT_URL=<vercel url>`). In MongoDB Atlas allow Render's outbound addresses (or `0.0.0.0/0` for an assessment database).
 
 **Web on Vercel:** import the repo with root directory `client`, set `NEXT_PUBLIC_API_URL=<render url>`, deploy. Then set `CLIENT_URL` on Render to the final Vercel origin.
 

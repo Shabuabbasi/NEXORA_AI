@@ -5,7 +5,8 @@ services:
     name: nexora-ai-api
     runtime: node
     rootDir: server
-    buildCommand: npm ci && npm run build
+    # --include=dev: TypeScript is a dev dependency and NODE_ENV=production would otherwise skip it at build time.
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
