@@ -1,0 +1,33 @@
+# Render blueprint for the API. The Next.js client is deployed separately (Vercel).
+# Secrets are marked `sync: false`: Render asks for them in the dashboard, they are never stored in this file.
+services:
+  - type: web
+    name: nexora-ai-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: CLIENT_URL
+        sync: false # e.g. https://your-app.vercel.app (exact origin, no trailing slash)
+      - key: MONGODB_URI
+        sync: false
+      - key: PAGESPEED_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_NAME
+        value: NEXORA Admin
+      - key: ADMIN_PASSWORD
+        sync: false

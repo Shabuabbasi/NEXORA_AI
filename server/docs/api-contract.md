@@ -1,6 +1,17 @@
-# Audit API contract
+﻿# API contract
 
-Base path: `/api`. These routes are unauthenticated in the current implementation.
+Base path: `/api`. Every response uses the envelope `{ "success": boolean, "message": string, "data"?: ..., "code"?: string }`. Errors never include stack traces.
+
+| Area | Auth | Sections |
+|---|---|---|
+| Public audit endpoints (`/api/audits…`) | None | [Audit API](#audit-api-public) |
+| Public follow-up request (`POST /api/leads`) | None | [Leads (public)](#post-apileads-public) |
+| Login (`/api/auth…`) | Credentials / Bearer token | [Authentication](#authentication) |
+| Admin (`/api/admin…`) | Bearer token, role `admin` or `staff` | [Admin API](#admin-api-authenticated) |
+
+# Audit API (public)
+
+These routes are unauthenticated.
 
 ## `POST /api/audits`
 
@@ -234,3 +245,61 @@ On provider failure, the audit's measured results remain unchanged; only `recomm
 - No explicit PageSpeed `source` field is stored; the provider source is implicit in the service. The date field is `createdAt`.
 - The provider timeout is 30 seconds per PageSpeed request. A POST selects only its requested strategy; comparing both devices requires two requests.
 - CORS allows the single configured `CLIENT_URL` (default `http://localhost:3000`); it does not allow arbitrary origins.
+
+
+# Leads (public)
+
+## `POST /api/leads` (public)
+
+Lets a visitor ask for a follow-up on a completed audit. Rate limit: 5 requests per 10 minutes per IP.
+
+```json
+{ "audit": "<audit ObjectId>", "email": "owner@example.com", "name": "Optional", "businessName": "Optional", "message": "Optional", "consent": true }
+```
+
+- The object is strict: unknown fields (including `websiteUrl`) are rejected. The website URL is derived server-side from the audit.
+- `email` and `consent: true` are required. `audit` is optional but the web app always sends it. `name`, `businessName` and `message` are optional.
+- A repeat request for the same audit and email updates the existing lead instead of creating a duplicate.
+- Response: `201` with `data: { "_id": "<lead id>" }` only. No lead data is echoed back.
+- Errors: `400` validation (`VALIDATION_ERROR`), `404` audit not found, `429` rate limited.
+
+Personal details (name, email, business name, message) are stored only on the lead. They are never sent to Google PageSpeed or Gemini.
+
+# Authentication
+
+## `POST /api/auth/login`
+
+```json
+{ "email": "admin@example.com", "password": "..." }
+```
+
+Success: `200` with `data: { "token": "<JWT>", "user": { "_id", "name", "email", "role" } }`. The token is an HS256 JWT containing only the user id. Role and `active` are re-read from the database on every request.
+Failure: `401` `INVALID_CREDENTIALS` (same response for unknown email, wrong password and disabled account). Rate limit: 10 failed attempts per 15 minutes per IP, then `429`. `503 AUTH_NOT_CONFIGURED` when `JWT_SECRET` is missing.
+
+## `GET /api/auth/me`
+
+Requires `Authorization: Bearer <token>`. Returns the current user (`data: { _id, name, email, role }`).
+
+# Admin API (authenticated)
+
+Every route below requires `Authorization: Bearer <token>`. Missing, malformed, expired, forged or `alg: none` tokens return `401 UNAUTHENTICATED`. Tokens of disabled or deleted users return `401`. Routes marked **admin** return `403 FORBIDDEN` for the `staff` role. Responses carry `Cache-Control: no-store`.
+
+| Method | Path | Role | Description |
+|---|---|---|---|
+| GET | `/api/admin/stats` | admin, staff | Analytics: `totalAudits`, `completedAudits`, `failedAudits`, `auditsLast7Days`, `totalLeads`, `newLeads`, `leadsLast7Days`, `leadsByStatus`. |
+| GET | `/api/admin/audits` | admin, staff | Paged audit list with linked lead (if any). Query: `page`, `limit` (max 100), `search` (URL), `status`. |
+| GET | `/api/admin/audits/:id` | admin, staff | Full audit including findings and AI recommendations. |
+| GET | `/api/admin/leads` | admin, staff | Paged list. Query: `page`, `limit`, `search`, `status`, `assignedTo` (user id or `unassigned`). Returns `{ items, total, page, limit }`. |
+| GET | `/api/admin/leads/:id` | admin, staff | Lead, linked audit, proposals. |
+| PATCH | `/api/admin/leads/:id` | admin, staff | Body: `status` (`new`, `contacted`, `proposal_sent`, `won`, `closed`) and/or `assignedTo` (user id or `null`). At least one field required. |
+| POST | `/api/admin/leads/:id/notes` | admin, staff | Body: `{ "body": "..." }` (1 to 4000 chars). Author is taken from the token, not the body. |
+| DELETE | `/api/admin/leads/:id` | **admin** | Deletes the lead and its proposals. |
+| POST | `/api/admin/leads/:id/proposals` | admin, staff | Body: `{ "findingTitles": ["..."] }`. Builds an editable draft from the selected findings of the lead's audit (titles not present in the audit are ignored). |
+| GET | `/api/admin/proposals/:id` | admin, staff | Proposal draft. |
+| PUT | `/api/admin/proposals/:id` | admin, staff | Full edit: `title`, `clientName`, `businessName`, `objectives[]`, `services[{name, description, estimatedCost}]`, `deliverables[]`, `timeline`, `currency` (`USD`, `EUR`, `GBP`, `PKR`), `assumptions`. Strict schema; costs must be finite and non-negative. |
+| DELETE | `/api/admin/proposals/:id` | admin, staff | Deletes the proposal. |
+| GET | `/api/admin/proposals/:id/pdf` | admin, staff | Branded proposal PDF (`application/pdf`, attachment). Prices and timelines are labelled as estimates. |
+| GET | `/api/admin/team` | admin, staff | Active users (id, name, email, role), used for assignment. |
+| POST | `/api/admin/team` | **admin** | Create a team member: `name`, `email`, `password` (12 to 128 chars), `role` (`admin` or `staff`, default `staff`). |
+
+Common admin errors: `400 VALIDATION_ERROR` (body, query, or malformed id), `401`, `403`, `404` (`LEAD_NOT_FOUND`, `AUDIT_NOT_FOUND`, `PROPOSAL_NOT_FOUND`), `409` (duplicate team email), `429` (admin limiter: 1000 requests per 15 minutes per IP).
