@@ -5,7 +5,7 @@ import type { AuditDocument as AuditSchema } from "../models/Audit.js";
 type AuditReportDocument = HydratedDocument<AuditSchema>;
 type PdfDocument = InstanceType<typeof PDFDocument>;
 
-interface ReportFinding {
+export interface ReportFinding {
   title: string;
   description: string;
   displayValue: string | null;
@@ -64,12 +64,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function asRecord(value: unknown): Record<string, unknown> {
+export function asRecord(value: unknown): Record<string, unknown> {
   if (value instanceof Map) return Object.fromEntries(value.entries());
   return isRecord(value) ? value : {};
 }
 
-function finiteNumber(value: unknown): number | null {
+export function finiteNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
@@ -77,7 +77,7 @@ function nullableString(value: unknown): string | null {
   return typeof value === "string" ? value : null;
 }
 
-function sanitizePdfText(value: unknown): string {
+export function sanitizePdfText(value: unknown): string {
   if (typeof value !== "string") return "";
 
   const normalized = value
@@ -148,7 +148,7 @@ function impactOrder(value: string): number {
   }
 }
 
-function findingImpact(
+export function findingImpact(
   finding: ReportFinding,
   scores: Record<string, unknown>
 ): FindingImpact {
@@ -187,7 +187,7 @@ function findingImpact(
     : { label: "Medium", order: 1 };
 }
 
-function readFindings(value: unknown): ReportFinding[] {
+export function readFindings(value: unknown): ReportFinding[] {
   if (!Array.isArray(value)) return [];
 
   return value.flatMap((item): ReportFinding[] => {
@@ -212,7 +212,7 @@ function readFindings(value: unknown): ReportFinding[] {
   });
 }
 
-function compareSavings(left: ReportFinding, right: ReportFinding): number {
+export function compareSavings(left: ReportFinding, right: ReportFinding): number {
   const leftMs = left.opportunitySavings.milliseconds;
   const rightMs = right.opportunitySavings.milliseconds;
   if (leftMs !== null && rightMs !== null && leftMs !== rightMs) return rightMs - leftMs;
@@ -247,7 +247,7 @@ function prepareFindings(
   return findingCategoryOrder.flatMap((category) => grouped.get(category) ?? []);
 }
 
-function canonicalFindingCategory(category: string | null): string {
+export function canonicalFindingCategory(category: string | null): string {
   const normalized = (category ?? "").toLowerCase().replace(/[^a-z]/g, "");
   switch (normalized) {
     case "performance":
