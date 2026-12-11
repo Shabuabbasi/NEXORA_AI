@@ -1,4 +1,4 @@
-# NEXORA AI - Website Intelligence & Growth Studio
+﻿# NEXORA AI - Website Intelligence & Growth Studio
 
 A visitor submits a public website URL and gets a Google PageSpeed Insights audit (mobile and desktop), Gemini-written suggestions grouped by priority, and a branded PDF report. The Rabeeb Codes Technologies team gets a protected dashboard to manage the resulting leads and turn audit findings into an editable, branded proposal PDF.
 
@@ -51,7 +51,7 @@ Copy-Item .env.example .env.local
 npm run dev                     # http://localhost:3000
 ```
 
-The first admin account is created on API start-up from `ADMIN_EMAIL` and `ADMIN_PASSWORD` if no user with that email exists. Sign in at `http://localhost:3000/admin/login`.
+The first admin account is created on API start-up from `ADMIN_EMAIL` and `ADMIN_PASSWORD` if no user with that email exists. Sign in at `http://localhost:3000/admin/login`. Start-up never overwrites an existing user's password; to change it later set `ADMIN_PASSWORD` and run `npx tsx scripts/resetAdminPassword.ts` from `server/`.
 
 ### Environment variables
 
@@ -67,7 +67,7 @@ The first admin account is created on API start-up from `ADMIN_EMAIL` and `ADMIN
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | for AI | Without them AI requests return a safe `AI_NOT_CONFIGURED` error and the rest of the app works. |
 | `JWT_SECRET` | yes | At least 32 random characters. Generate: `node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"` |
 | `JWT_EXPIRES_IN` | | Default `8h`. |
-| `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` | first run | Seed admin (password at least 12 characters). |
+| `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` | first run | Seed admin (password at least 8 characters; use a strong one on the public deployment). Team members created in the dashboard need 12+. |
 | `TRUST_PROXY` | | `true` behind Render/Railway etc. so rate limiting sees the visitor IP. |
 
 `client/.env.local` (template: `client/.env.example`)
