@@ -1,44 +1,27 @@
-
-import express from "express";
-import cors from "cors";
-import helmet from "helmet";
-import rateLimit from "express-rate-limit";
-import { environment } from "./config/environment.js";
+import { environment, isProduction } from "./config/environment.js";
 import { connectDatabase, disconnectDatabase } from "./config/database.js";
-import { auditRouter } from "./routes/auditRoutes.js";
-import { leadRouter } from "./routes/leadRoutes.js";
-import { healthRouter } from "./routes/healthRoutes.js";
-import { errorHandler } from "./middleware/errorHandler.js";
-import { notFoundHandler } from "./middleware/notFound.js";
+import { createApp } from "./app.js";
+import { bootstrapAdminUser, isAuthConfigured } from "./services/authService.js";
 
-const app = express();
-
-app.use(helmet());
-
-app.use(
-  cors({
-    origin: environment.clientUrl,
-  })
-);
-
-app.use(express.json({ limit: "1mb" }));
-
-app.use(
-  rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 100,
-  })
-);
-
-app.use("/api/health", healthRouter);
-app.use("/api/audits", auditRouter);
-app.use("/api/leads", leadRouter);
-
-app.use(notFoundHandler);
-app.use(errorHandler);
+const app = createApp();
 
 export async function startServer(): Promise<void> {
-  await connectDatabase();
+  const connected = await connectDatabase();
+
+  if (!isAuthConfigured()) {
+    const message = "JWT_SECRET is missing or shorter than 32 characters. Admin sign-in is disabled.";
+    if (isProduction) {
+      console.error(message);
+      process.exit(1);
+    }
+    console.warn(message);
+  } else if (connected) {
+    try {
+      await bootstrapAdminUser();
+    } catch {
+      console.error("Could not create the initial admin account.");
+    }
+  }
 
   app.listen(environment.port, () => {
     console.log(`NEXORA AI server running on port ${environment.port}`);

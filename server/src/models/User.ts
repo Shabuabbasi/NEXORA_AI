@@ -1,5 +1,8 @@
 import mongoose, { Schema, type InferSchemaType } from "mongoose";
 
+export const userRoles = ["admin", "staff"] as const;
+export type UserRole = (typeof userRoles)[number];
+
 const userSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 100 },
@@ -14,10 +17,11 @@ const userSchema = new Schema(
     passwordHash: { type: String, required: true, select: false },
     role: {
       type: String,
-      enum: ["user", "admin"],
-      default: "user",
+      enum: userRoles,
+      default: "staff",
       required: true,
     },
+    active: { type: Boolean, default: true, required: true },
   },
   { timestamps: true }
 );
