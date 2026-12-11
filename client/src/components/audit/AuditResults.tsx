@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import type { AuditFinding, AuditMetric, AuditRecord } from "@/lib/auditApi";
 import { getFindingImpact, prepareFindings } from "@/lib/auditPresentation";
 import { AiRecommendations } from "@/components/audit/AiRecommendations";
+import { getApiBaseUrl } from "@/lib/config";
 
 const metricNames: Record<string, string> = {
   firstContentfulPaint: "First Contentful Paint",
@@ -262,8 +263,28 @@ function MeasuredSummary({ audit }: { audit: AuditRecord }) {
   );
 }
 
-export function AuditResults({ audit }: { audit: AuditRecord }) {
-  const apiBaseUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/+$/, "");
+export function AuditResults({
+  audit,
+  onRetry,
+}: {
+  audit: AuditRecord;
+  onRetry?: () => Promise<void>;
+}) {
+  const apiBaseUrl = getApiBaseUrl();
+  const [retrying, setRetrying] = useState(false);
+  const [retryError, setRetryError] = useState("");
+
+  async function handleRetry() {
+    if (!onRetry) return;
+    setRetryError("");
+    setRetrying(true);
+    try {
+      await onRetry();
+    } catch (error) {
+      setRetryError(error instanceof Error ? error.message : "The retry did not work. Please try again shortly.");
+      setRetrying(false);
+    }
+  }
   const metricEntries = Object.entries(audit.metrics);
   const coreMetricOrder = [
     "firstContentfulPaint",
@@ -291,6 +312,32 @@ export function AuditResults({ audit }: { audit: AuditRecord }) {
         <p className="mt-3 text-sm leading-6 text-slate-300">
           {audit.failureReason || "The audit service could not complete this request. Please try again later."}
         </p>
+        <p className="mt-2 text-sm leading-6 text-slate-400">
+          It is safe to run the audit again. Results are only shown when Google PageSpeed completes the test.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          {onRetry && (
+            <button
+              type="button"
+              disabled={retrying}
+              onClick={() => void handleRetry()}
+              className="inline-flex min-h-11 items-center rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 disabled:cursor-wait disabled:opacity-70"
+            >
+              {retrying ? "Retrying… this can take up to a minute" : "Retry this audit"}
+            </button>
+          )}
+          <a
+            href="#audit-form"
+            className="rounded text-sm text-cyan-200 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+          >
+            Change the website instead
+          </a>
+        </div>
+        {retryError && (
+          <p role="alert" className="mt-3 text-sm text-rose-200">
+            {retryError}
+          </p>
+        )}
       </section>
     );
   }

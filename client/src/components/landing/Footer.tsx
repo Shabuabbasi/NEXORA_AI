@@ -24,6 +24,9 @@ export function Footer() {
               {link.label}
             </a>
           ))}
+          <a href="/admin" className="rounded text-xs text-slate-400 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300">
+            Team login
+          </a>
         </nav>
       </div>
       <div className="border-t border-white/[0.05]">

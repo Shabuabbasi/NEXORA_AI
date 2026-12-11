@@ -1,8 +1,22 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { submitAudit, type AuditDevice, type AuditRecord } from "@/lib/auditApi";
-import { AuditResults } from "@/components/audit/AuditResults";
+import { useAuditState } from "@/components/audit/AuditContext";
+
+type DeviceChoice = AuditDevice | "both";
+
+const progressSteps = [
+  { after: 0, text: "Checking the address and starting the audit…" },
+  { after: 4, text: "Google PageSpeed is loading your site and running Lighthouse…" },
+  { after: 15, text: "Still analyzing. Lighthouse audits usually take 15 to 40 seconds…" },
+  { after: 35, text: "Almost there. Slower sites take longer to test…" },
+  { after: 60, text: "This is taking longer than usual. We will keep waiting for Google…" },
+];
+
+function progressText(elapsedSeconds: number): string {
+  return [...progressSteps].reverse().find((step) => elapsedSeconds >= step.after)?.text ?? progressSteps[0].text;
+}
 
 function normalizeWebsiteUrl(value: string): string | null {
   const trimmed = value.trim();
@@ -22,12 +36,22 @@ export function AuditForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [businessName, setBusinessName] = useState("");
-  const [device, setDevice] = useState<AuditDevice>("desktop");
+  const [device, setDevice] = useState<DeviceChoice>("desktop");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [urlError, setUrlError] = useState("");
   const [emailError, setEmailError] = useState("");
   const [submissionError, setSubmissionError] = useState("");
-  const [audit, setAudit] = useState<AuditRecord | null>(null);
+  const { setAudits, setContact } = useAuditState();
+
+  useEffect(() => {
+    if (!isSubmitting) return;
+    const startedAt = Date.now();
+    const intervalId = window.setInterval(() => {
+      setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+    return () => window.clearInterval(intervalId);
+  }, [isSubmitting]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,14 +75,27 @@ export function AuditForm() {
 
     if (!valid || !normalizedUrl) return;
 
+    setElapsedSeconds(0);
     setIsSubmitting(true);
-    setAudit(null);
+    setAudits([]);
+    setContact({ name: name.trim(), email: trimmedEmail, businessName: businessName.trim() });
     try {
-      const result = await submitAudit({
-        websiteUrl: normalizedUrl,
-        device,
-      });
-      setAudit(result);
+      const devices: AuditDevice[] = device === "both" ? ["desktop", "mobile"] : [device];
+      // Sequential on purpose: parallel runs make Google PageSpeed rate-limit the second request.
+      const results: AuditRecord[] = [];
+      let firstError: Error | null = null;
+      for (const target of devices) {
+        try {
+          results.push(await submitAudit({ websiteUrl: normalizedUrl, device: target }));
+        } catch (error) {
+          firstError ??= error instanceof Error ? error : new Error("The audit could not be submitted.");
+        }
+      }
+
+      if (results.length === 0) {
+        throw firstError ?? new Error("The audit could not be submitted. Please try again.");
+      }
+      setAudits(results);
     } catch (error) {
       setSubmissionError(
         error instanceof Error ? error.message : "The audit could not be submitted. Please try again."
@@ -126,12 +163,15 @@ export function AuditForm() {
             name="device"
             value={device}
             onChange={(event) =>
-              setDevice(event.target.value === "mobile" ? "mobile" : "desktop")
+              setDevice(
+                event.target.value === "mobile" ? "mobile" : event.target.value === "both" ? "both" : "desktop"
+              )
             }
             className="w-full rounded-xl border border-white/10 bg-[#090e1e] px-4 py-3 text-sm text-white outline-none transition focus:border-cyan-300/50 focus:ring-2 focus:ring-cyan-300/20"
           >
             <option value="desktop">Desktop</option>
             <option value="mobile">Mobile</option>
+            <option value="both">Both (takes about twice as long)</option>
           </select>
         </div>
 
@@ -139,7 +179,7 @@ export function AuditForm() {
           <summary className="cursor-pointer list-none rounded-xl px-4 py-3 text-sm font-medium text-slate-300 marker:hidden transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 [&::-webkit-details-marker]:hidden">
             <span className="inline-flex items-center gap-2">
               <span className="grid size-5 place-items-center rounded-full border border-white/15 text-xs text-cyan-200">+</span>
-              Add your details <span className="text-xs font-normal text-slate-500">(optional, not sent with this audit)</span>
+              Add your details <span className="text-xs font-normal text-slate-500">(optional, only used if you request a follow-up)</span>
             </span>
           </summary>
           <div className="space-y-4 border-t border-white/[0.08] p-4">
@@ -184,7 +224,7 @@ export function AuditForm() {
                 <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".25" strokeWidth="3" />
                 <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeLinecap="round" strokeWidth="3" />
               </svg>
-              Preparing your request…
+              Analyzing your website…
             </>
           ) : (
             <>
@@ -198,17 +238,30 @@ export function AuditForm() {
         <p className="text-center text-xs text-slate-400">
           Built around Google PageSpeed Insights <span aria-hidden="true">·</span> No signup required
         </p>
+        {isSubmitting && (
+          <div role="status" aria-live="polite" className="rounded-xl border border-cyan-300/15 bg-cyan-300/[0.04] px-4 py-3">
+            <p className="text-sm text-cyan-100">{progressText(elapsedSeconds)}</p>
+            <div aria-hidden="true" className="mt-3 h-1 overflow-hidden rounded-full bg-white/10">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-violet-400 to-cyan-300 transition-[width] duration-1000"
+                style={{ width: `${Math.min(92, 8 + elapsedSeconds * 2.2)}%` }}
+              />
+            </div>
+            <p className="mt-2 text-xs text-slate-500">{elapsedSeconds}s elapsed</p>
+          </div>
+        )}
         {submissionError && (
-        <p role="alert" className="rounded-xl border border-rose-300/20 bg-rose-300/[0.06] px-4 py-3 text-sm text-rose-200">
-          {submissionError}
-          </p>
+          <div role="alert" className="rounded-xl border border-rose-300/20 bg-rose-300/[0.06] px-4 py-3 text-sm text-rose-200">
+            <p>{submissionError}</p>
+            <p className="mt-1 text-xs text-rose-200/70">Nothing was lost. You can press Analyze Website to try again.</p>
+          </div>
         )}
       </form>
 
       <p className="mt-5 border-t border-white/[0.08] pt-4 text-xs leading-5 text-slate-400">
-        Name, email, and business name are optional and are not sent to the audit service or stored by this audit request.
+        Your name, email, and business name are optional. They are never sent to Google PageSpeed or the AI service, and
+        are saved only if you request a follow-up after seeing your results.
       </p>
-      {audit && <AuditResults audit={audit} />}
     </div>
   );
 }

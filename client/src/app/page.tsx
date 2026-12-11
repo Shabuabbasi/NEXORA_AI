@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AuditProvider } from "@/components/audit/AuditContext";
+import { AuditResultsSection } from "@/components/audit/AuditResultsSection";
 import { CtaBand } from "@/components/landing/CtaBand";
 import { Features } from "@/components/landing/Features";
 import { Footer } from "@/components/landing/Footer";
@@ -16,10 +18,11 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <>
+    <AuditProvider>
       <Navbar />
       <main>
         <Hero />
+        <AuditResultsSection />
         <ScorePreview />
         <Features />
         <HowItWorks />
@@ -27,6 +30,6 @@ export default function Home() {
         <CtaBand />
       </main>
       <Footer />
-    </>
+    </AuditProvider>
   );
 }
