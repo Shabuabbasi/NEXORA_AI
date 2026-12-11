@@ -2,7 +2,6 @@ import type { AuditFinding } from "./auditApi";
 
 export interface FindingImpact {
   label: string;
-  basedOnScore: boolean;
   order: number;
 }
 
@@ -44,17 +43,57 @@ function impactOrder(value: string): number {
   }
 }
 
-export function getFindingImpact(finding: AuditFinding): FindingImpact | null {
+function categoryScoreKey(category: string | null): string | null {
+  switch (canonicalCategory(category)) {
+    case "Accessibility":
+      return "accessibility";
+    case "Best Practices":
+      return "best-practices";
+    case "SEO":
+      return "seo";
+    default:
+      return null;
+  }
+}
+
+function hasOpportunitySavings(finding: AuditFinding): boolean {
+  return (
+    finding.opportunitySavings.milliseconds !== null ||
+    finding.opportunitySavings.bytes !== null
+  );
+}
+
+export function getFindingImpact(
+  finding: AuditFinding,
+  scores: Record<string, number | null>
+): FindingImpact | null {
+  // Twin implementation: server/src/services/pdfReportService.ts
   const severity = finding.severity?.trim();
   if (severity && severity.toLowerCase() !== "not rated") {
-    return { label: severity, basedOnScore: false, order: impactOrder(severity) };
+    return { label: severity, order: impactOrder(severity) };
   }
 
-  if (typeof finding.score !== "number" || !Number.isFinite(finding.score)) return null;
-  if (finding.score < 0.5) return { label: "High", basedOnScore: true, order: 0 };
-  if (finding.score < 0.75) return { label: "Medium", basedOnScore: true, order: 1 };
-  if (finding.score < 0.9) return { label: "Low", basedOnScore: true, order: 2 };
-  return null;
+  if (hasOpportunitySavings(finding)) {
+    const milliseconds = finding.opportunitySavings.milliseconds ?? 0;
+    const bytes = finding.opportunitySavings.bytes ?? 0;
+    if (milliseconds >= 1000 || bytes >= 512_000) {
+      return { label: "High", order: 0 };
+    }
+    if (milliseconds >= 300 || bytes >= 102_400) {
+      return { label: "Medium", order: 1 };
+    }
+    return { label: "Low", order: 2 };
+  }
+
+  if (canonicalCategory(finding.category) === "Performance") {
+    return { label: "Low", order: 2 };
+  }
+
+  const scoreKey = categoryScoreKey(finding.category);
+  const categoryScore = scoreKey === null ? null : scores[scoreKey];
+  return typeof categoryScore === "number" && categoryScore < 50
+    ? { label: "High", order: 0 }
+    : { label: "Medium", order: 1 };
 }
 
 function canonicalCategory(category: string | null): string {
@@ -88,7 +127,10 @@ function compareOpportunitySavings(left: AuditFinding, right: AuditFinding): num
   return 0;
 }
 
-export function prepareFindings(findings: AuditFinding[]): {
+export function prepareFindings(
+  findings: AuditFinding[],
+  scores: Record<string, number | null>
+): {
   groups: FindingGroup[];
   passedOrInformationalCount: number;
 } {
@@ -103,12 +145,12 @@ export function prepareFindings(findings: AuditFinding[]): {
         typeof finding.score === "number" &&
         finding.score < 0.9 &&
         !metricFindingTitles.has(normalizedTitle(finding.title)) &&
-        getFindingImpact(finding) !== null
+        getFindingImpact(finding, scores) !== null
     )
     .slice()
     .sort((left, right) => {
-      const leftImpact = getFindingImpact(left);
-      const rightImpact = getFindingImpact(right);
+      const leftImpact = getFindingImpact(left, scores);
+      const rightImpact = getFindingImpact(right, scores);
       if (leftImpact && rightImpact && leftImpact.order !== rightImpact.order) {
         return leftImpact.order - rightImpact.order;
       }

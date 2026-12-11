@@ -287,6 +287,13 @@ test("sends a structured Gemini request with its key in the header", async () =>
   const generationConfig = capturedRequest.body.generationConfig as Record<string, unknown>;
   assert.equal(generationConfig.responseMimeType, "application/json");
   assert.ok(generationConfig.responseSchema);
+  const systemInstruction = capturedRequest.body.systemInstruction as {
+    parts: Array<{ text: string }>;
+  };
+  assert.match(systemInstruction.parts[0].text, /business benefit/);
+  assert.match(systemInstruction.parts[0].text, /one short plain-language sentence/);
+  assert.match(systemInstruction.parts[0].text, /Do not repeat or restate the technical finding description/);
+  assert.match(systemInstruction.parts[0].text, /Do not guarantee results/);
   const contents = capturedRequest.body.contents as Array<{ parts: Array<{ text: string }> }>;
   assert.equal(contents[0].parts[0].text.includes("private-audit-url.example"), false);
   assert.deepEqual(diagnostics.map((diagnostic) => diagnostic.event), [

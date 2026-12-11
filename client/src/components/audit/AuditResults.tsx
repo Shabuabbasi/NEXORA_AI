@@ -107,8 +107,14 @@ function groupHeadingId(category: string): string {
   return `audit-findings-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 }
 
-function FindingCard({ finding }: { finding: AuditFinding }) {
-  const impact = getFindingImpact(finding);
+function FindingCard({
+  finding,
+  scores,
+}: {
+  finding: AuditFinding;
+  scores: Record<string, number | null>;
+}) {
+  const impact = getFindingImpact(finding, scores);
   if (!impact) return null;
 
   const impactStyle =
@@ -138,14 +144,20 @@ function FindingCard({ finding }: { finding: AuditFinding }) {
       )}
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-500">
         {finding.score !== null && <span>Lighthouse score: {finding.score}</span>}
-        <span>{impact.basedOnScore ? "Impact (based on Lighthouse score)" : "Impact"}</span>
+        <span>Estimated priority (from Lighthouse data)</span>
       </div>
     </article>
   );
 }
 
-function FindingsSection({ findings }: { findings: AuditFinding[] }) {
-  const { groups, passedOrInformationalCount } = prepareFindings(findings);
+function FindingsSection({
+  findings,
+  scores,
+}: {
+  findings: AuditFinding[];
+  scores: Record<string, number | null>;
+}) {
+  const { groups, passedOrInformationalCount } = prepareFindings(findings, scores);
   const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
 
   function toggleGroup(category: string) {
@@ -195,7 +207,11 @@ function FindingsSection({ findings }: { findings: AuditFinding[] }) {
                 </div>
                 <div id={`${headingId}-list`} className="mt-4 space-y-3">
                   {visibleFindings.map((finding, index) => (
-                    <FindingCard key={`${finding.title}-${index}`} finding={finding} />
+                    <FindingCard
+                      key={`${finding.title}-${index}`}
+                      finding={finding}
+                      scores={scores}
+                    />
                   ))}
                 </div>
                 {group.findings.length > 5 && (
@@ -222,10 +238,10 @@ function MeasuredSummary({ audit }: { audit: AuditRecord }) {
   const categoryScores = Object.entries(audit.scores)
     .filter((entry): entry is [string, number] => typeof entry[1] === "number" && Number.isFinite(entry[1]))
     .sort((left, right) => left[1] - right[1]);
-  const { groups } = prepareFindings(audit.findings);
+  const { groups } = prepareFindings(audit.findings, audit.scores);
   const highImpactCount = groups
     .flatMap((group) => group.findings)
-    .filter((finding) => getFindingImpact(finding)?.order === 0).length;
+    .filter((finding) => getFindingImpact(finding, audit.scores)?.order === 0).length;
   const weakest = categoryScores[0];
 
   return (
@@ -239,7 +255,7 @@ function MeasuredSummary({ audit }: { audit: AuditRecord }) {
             : "Category scores are unavailable."}
         </li>
         <li>
-          {highImpactCount} High impact {highImpactCount === 1 ? "finding" : "findings"} based on the audit results.
+          {highImpactCount} {highImpactCount === 1 ? "finding" : "findings"} estimated as High priority.
         </li>
       </ul>
     </section>
@@ -340,7 +356,7 @@ export function AuditResults({ audit }: { audit: AuditRecord }) {
         )}
       </section>
 
-      <FindingsSection findings={audit.findings} />
+      <FindingsSection findings={audit.findings} scores={audit.scores} />
       <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/[0.08] pt-5">
         <a
           href={reportUrl}
